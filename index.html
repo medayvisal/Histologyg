@@ -1,0 +1,419 @@
+import { useState, useEffect } from "react";
+
+// Answer key: number in parentheses maps to answer index
+// 50=A(0), 51=B(1), 52=C(2), 53=D(3), 54=E(4), no number = no answer shown
+const questions = [
+  { q: "Prokaryotic is the cell in:", opts: ["Animals cell", "Plant cell", "Bacteria cell", "Animal and bacteria cells", "Bacteria and plant cells"], ans: 2 },
+  { q: "Which of these is a characteristic of prokaryotic cells?", opts: ["Absence of cell organelles", "Absence of membrane", "Absence of nucleus and organelles", "Multinuclear", "Present of nucleus"], ans: 2 },
+  { q: "Chloroplasts is present in:", opts: ["Eukaryotic of animal cell", "Prokaryotic of bacteria", "Eukaryotic of plant cell", "Eukaryotic of plant and animal cells", "Eukaryotic of plant and prokaryotic cell"], ans: 2 },
+  { q: "Which cell is bigger animal or plant?", opts: ["Animal cell", "Plant cell", "Bacteria", "Bacteria and plant cells", "Plant and animal cells"], ans: null },
+  { q: "Larger vacuole is present in:", opts: ["Animal cell", "Bacteria cell", "Plant cell", "Prokaryote and eukaryote cells", "Eukaryote of plant and animal cells"], ans: 2 },
+  { q: "The cells with a nucleus and organelles are called?", opts: ["Prokaryotes", "Eukaryotes", "Eukaryote of plant cell only", "Eukaryote of animal cell only", "Prokaryotes and eukaryotes"], ans: 3 },
+  { q: "The cells without a nucleus and organelles are called?", opts: ["Eukaryotes", "Prokaryotes", "Eukaryotes of animal only", "Eukaryotes of plant only", "Eukaryotes of animal and plant cells"], ans: 3 },
+  { q: "Which organelles are involved in energy?", opts: ["Autophagy", "Mitochondria", "Photosynthesis", "Stores of food", "Protects the nucleus"], ans: 3 },
+  { q: "Which organelles are involved in autophagy?", opts: ["Lysosomes", "Mitochondria", "Chloroplasts", "Vacuoles", "Nuclear membranes"], ans: 4 },
+  { q: "Which organelles are involved in photosynthesis?", opts: ["Chloroplasts", "Lysosomes", "Mitochondria", "Vacuoles", "Nuclear membranes"], ans: 4 },
+  { q: "Which organelles are involved in protecting the nucleus?", opts: ["Lysosomes", "Nuclear membranes", "Chloroplasts", "Mitochondria", "Vacuoles"], ans: 2 },
+  { q: "Which organelles are involved in DNA managed cell functions?", opts: ["Vacuoles", "Nucleus", "Mitochondria", "Lysosomes", "Chloroplasts"], ans: 3 },
+  { q: "Which of the following is an organelle?", opts: ["Pigment", "Glycogen", "Mitochondria", "Lipid", "Protein"], ans: 2 },
+  { q: "Which organelle contains digestive enzymes?", opts: ["Lysosome", "Mitochondria", "Golgi apparatus", "Ribosome", "Vacuole"], ans: 4 },
+  { q: "Which organelle is considered the powerhouse of the cell?", opts: ["Golgi apparatus", "Lysosome", "Endoplasmic reticulum", "Mitochondria", "Nuclear membrane"], ans: 1 },
+  { q: "Where is the site of protein synthesis?", opts: ["Ribosomes", "Nucleoli", "Lysosome", "Nuclear membrane", "Mitochondria"], ans: 4 },
+  { q: "What type of tissue lines the bladder?", opts: ["Simple squamous epithelium", "Simple cuboidal epithelium", "Simple columnar epithelium", "Stratified squamous epithelium", "Transitional epithelium"], ans: 0 },
+  { q: "What type of tissue lines most ducts?", opts: ["Simple squamous epithelium", "Simple cuboidal epithelium", "Simple columnar epithelium", "Stratified squamous epithelium", "Transitional epithelium"], ans: 3 },
+  { q: "What type of epithelium is associated with goblet cells?", opts: ["Simple squamous epithelium", "Simple cuboidal epithelium", "Simple columnar epithelium", "Stratified squamous epithelium", "Pseudostratified epithelium"], ans: 2 },
+  { q: "What type of epithelial cells are as tall as they are wide?", opts: ["Simple", "Stratified", "Squamous", "Cuboidal", "Columnar"], ans: 1 },
+  { q: "What do you call the simple squamous epithelium that lines the blood vessels?", opts: ["Epithelioid tissue", "Mesothelium", "Endothelium", "Transitional", "Pseudostratified"], ans: 2 },
+  { q: "What type of epithelium lines the trachea?", opts: ["Simple squamous epithelium", "Simple cuboidal epithelium", "Simple columnar epithelium", "Stratified squamous epithelium", "Pseudostratified epithelium"], ans: 0 },
+  { q: "What type of epithelium is more than one layer thick?", opts: ["Simple", "Stratified", "Squamous", "Cuboidal", "Columnar"], ans: 3 },
+  { q: "What type of epithelium appears stratified, but is not?", opts: ["Epithelioid tissue", "Mesothelium", "Endothelium", "Transitional", "Pseudostratified"], ans: 0 },
+  { q: "What type of gland secretes its product directly into the bloodstream?", opts: ["Endocrine gland", "Multicellular gland", "Exocrine gland", "Endocrine and exocrine", "Mix glands"], ans: 4 },
+  { q: "What type of epithelium forms the epidermis?", opts: ["Simple squamous epithelium", "Simple cuboidal epithelium", "Simple columnar epithelium", "Stratified squamous epithelium", "Pseudostratified epithelium"], ans: 1 },
+  { q: "What type of tissue lines most of the gastrointestinal tract?", opts: ["Simple squamous epithelium", "Simple cuboidal epithelium", "Simple columnar epithelium", "Stratified squamous epithelium", "Transitional epithelium"], ans: 2 },
+  { q: "What type of tissue forms the alveoli in the lung?", opts: ["Simple squamous epithelium", "Simple cuboidal epithelium", "Simple columnar epithelium", "Stratified squamous epithelium", "Pseudostratified epithelium"], ans: 4 },
+  { q: "What type of epithelium is composed of flat cells?", opts: ["Simple", "Stratified", "Squamous", "Cuboidal", "Columnar"], ans: 2 },
+  { q: "What do you call the simple squamous epithelium that lines the abdominal cavity?", opts: ["Epithelioid tissue", "Mesothelium", "Endothelium", "Transitional", "Pseudostratified"], ans: 3 },
+  { q: "What are finger-like projections on the surface of some cells called?", opts: ["Microvilli", "Stereocilia", "Cilia", "Keratinization", "Microvilli and cilia"], ans: 4 },
+  { q: "What type of tissue composes the kidney tubules?", opts: ["Simple squamous epithelium", "Simple cuboidal epithelium", "Simple columnar epithelium", "Stratified squamous epithelium", "Transitional epithelium"], ans: 3 },
+  { q: "What type of tissue lines the esophagus?", opts: ["Simple squamous epithelium", "Simple cuboidal epithelium", "Simple columnar epithelium", "Stratified squamous epithelium", "Transitional epithelium"], ans: 1 },
+  { q: "What type of epithelium is one cell layer thick?", opts: ["Simple", "Stratified", "Squamous", "Cuboidal", "Columnar"], ans: 4 },
+  { q: "What type of epithelial cells are taller than they are wide?", opts: ["Simple", "Stratified", "Squamous", "Cuboidal", "Columnar"], ans: 0 },
+  { q: "What type of epithelium has dome shaped cells on the apical surface?", opts: ["Epithelioid tissue", "Mesothelium", "Endothelium", "Transitional", "Pseudostratified"], ans: 1 },
+  { q: "What is a characteristic of the cells in the epidermis of the skin?", opts: ["Microvilli", "Stereocilia", "Cilia", "Keratinization", "Microvilli and cilia"], ans: 1 },
+  { q: "Which of the following is NOT a fiber found in connective tissue?", opts: ["Collagen fiber", "Elastic fiber", "Reticular fiber", "Purkinje fiber", "Hepatocyte"], ans: 1 },
+  { q: "Which connective tissue cell type contains properties of smooth muscle cells?", opts: ["Fibroblast", "Myofibroblast", "Histiocyte", "Plasma cell", "Mast cell"], ans: 3 },
+  { q: "Which cell is a connective tissue macrophage?", opts: ["Kupffer cells", "Histiocyte", "Dust cell", "Langerhans cell", "Microglia"], ans: 4 },
+  { q: "Which of the following can be classified as 'specialized connective tissue'?", opts: ["Mesenchyme", "Mucous connective tissue", "Dense connective tissue", "Blood", "Loose connective tissue"], ans: 1 },
+  { q: "What type of tissue makes up the dermis of the skin?", opts: ["Areolar (loose) connective tissue", "Dense irregular connective tissue", "Dense regular connective tissue", "Reticular connective tissue", "Adipose tissue"], ans: 1 },
+  { q: "What type of tissue is a tendon composed of?", opts: ["Areolar connective tissue", "Dense irregular connective tissue", "Dense regular connective tissue", "Reticular connective tissue", "Elastic connective tissue"], ans: 0 },
+  { q: "Which connective tissue cell type produces the ground substance in connective tissue?", opts: ["Mast cell", "Plasma cell", "Fibroblast", "Histiocyte", "Adipocyte"], ans: null },
+  { q: "Which connective tissue cell is derived from B lymphocytes?", opts: ["Fibroblast", "Plasma cell", "Histiocyte", "Mast cell", "Adipocyte"], ans: 1 },
+  { q: "What type of tissue is a ligament composed of?", opts: ["Areolar connective tissue", "Dense irregular connective tissue", "Dense regular connective tissue", "Reticular connective tissue", "Elastic connective tissue"], ans: 0 },
+  { q: "Which is the most abundant fiber in connective tissue?", opts: ["Elastic fiber", "Reticular fiber", "Oxytalan fiber", "Collagen fiber", "All are equally abundant"], ans: 4 },
+  { q: "Which connective tissue cell type produces collagen?", opts: ["Mast cell", "Plasma cell", "Histiocyte", "Fibroblast", "Adipocyte"], ans: null },
+  { q: "Which connective tissue cell type secretes histamine?", opts: ["Mast cell", "Fibroblast", "Histiocyte", "Plasma cell", "Adipocyte"], ans: 0 },
+  { q: "What is a compact bone?", opts: ["Cancellous bone", "Woven bone", "Lamellar bone", "Trabecular bone", "Bundle bone"], ans: 4 },
+  { q: "What cell is involved in bone resorption?", opts: ["Osteoblast", "Osteocyte", "Chondroblast", "Osteoclast", "Chondrocyte"], ans: 4 },
+  { q: "What type of basic tissue type is bone?", opts: ["Epithelium", "Muscle", "Nervous tissue", "Connective tissue", "All of the above"], ans: 3 },
+  { q: "What is woven bone?", opts: ["Mature bone", "Lamellar bone", "Compact bone", "Immature bone", "Bundle bone"], ans: 1 },
+  { q: "Which cell type is responsible for bone breakdown?", opts: ["Osteoblast", "Osteoclast", "Osteocyte", "Chondroblast", "Chondrocyte"], ans: 1 },
+  { q: "What forms the epiphyseal growth plate?", opts: ["Fibrocartilage", "Elastic cartilage", "Hyaline cartilage", "Calcified cartilage", "Woven bone"], ans: 1 },
+  { q: "What sits in a lacuna?", opts: ["Osteoblast", "Osteoclast", "Chondrocyte or osteocyte", "Fibroblast", "Chondroblast"], ans: null },
+  { q: "What is the cylindrical structure in a compact bone?", opts: ["Trabecula", "Lacuna", "Volkmann's canal", "Osteon (Haversian system)", "Lamella"], ans: 3 },
+  { q: "What is the space that an osteocyte rests in?", opts: ["Haversian canal", "Volkmann's canal", "Lacuna", "Lamella", "Canaliculus"], ans: null },
+  { q: "What is the primary component of red marrow?", opts: ["Fat cells", "Hematopoietic cells", "Osteocytes", "Chondrocytes", "Fibroblasts"], ans: 4 },
+  { q: "What cell is an immature bone cell?", opts: ["Osteocyte", "Osteoclast", "Chondrocyte", "Osteoblast", "Chondroblast"], ans: 1 },
+  { q: "What is a bundle bone?", opts: ["Cancellous bone", "Woven bone", "Lamellar bone", "Compact bone", "Alveolar bone"], ans: null },
+  { q: "What is the mature bone cell called?", opts: ["Osteoblast", "Osteoclast", "Osteocyte", "Chondroblast", "Chondrocyte"], ans: 2 },
+  { q: "What is an immature bone?", opts: ["Lamellar bone", "Compact bone", "Cancellous bone", "Woven bone", "Bundle bone"], ans: 3 },
+  { q: "Which cell is the mature bone cell?", opts: ["Osteoblast", "Osteoclast", "Osteocyte", "Chondroblast", "Chondrocyte"], ans: 2 },
+  { q: "Which of the following is a multinucleated cell?", opts: ["Osteocyte", "Osteoblast", "Chondrocyte", "Chondroblast", "Osteoclast"], ans: 4 },
+  { q: "What is spongy bone?", opts: ["Compact bone", "Woven bone", "Bundle bone", "Cancellous bone", "Lamellar bone"], ans: 3 },
+  { q: "What do you call the space where a chondrocyte sits in?", opts: ["Haversian canal", "Canaliculus", "Lacuna", "Lamella", "Volkmann's canal"], ans: 1 },
+  { q: "Which type of cartilage forms the intervertebral disc?", opts: ["Hyaline cartilage", "Elastic cartilage", "Fibrocartilage", "Calcified cartilage", "Woven cartilage"], ans: 2 },
+  { q: "Which type of cartilage is characterized by the presence of elastic fibers?", opts: ["Hyaline cartilage", "Fibrocartilage", "Elastic cartilage", "Calcified cartilage", "Woven cartilage"], ans: 3 },
+  { q: "What cell produces the cartilaginous matrix?", opts: ["Fibroblast", "Osteoblast", "Chondroblast", "Chondrocyte", "Osteocyte"], ans: 3 },
+  { q: "Which type of cartilage is found in the larynx?", opts: ["Fibrocartilage", "Elastic cartilage", "Hyaline cartilage", "Calcified cartilage", "All of the above"], ans: 1 },
+  { q: "What is the connective tissue covering which surrounds cartilage?", opts: ["Periosteum", "Perimysium", "Perichondrium", "Endosteum", "Epimysium"], ans: 2 },
+  { q: "Where does cartilage come from?", opts: ["Ectoderm", "Endoderm", "Mesoderm / mesenchyme", "Neuroectoderm", "All of the above"], ans: null },
+  { q: "What is the connective tissue covering of a muscle fascicle?", opts: ["Epimysium", "Endomysium", "Perimysium", "Periosteum", "Perichondrium"], ans: 0 },
+  { q: "What is actin?", opts: ["Thick filament", "Z-line protein", "M-line protein", "Thin filament", "Intermediate filament"], ans: 4 },
+  { q: "What is a receptor in muscle?", opts: ["Motor end plate", "Neuromuscular junction", "Muscle spindle", "Golgi tendon organ", "Sarcolemma"], ans: 1 },
+  { q: "Which fiber type has more myoglobin?", opts: ["White fibers", "Intermediate fibers", "Fast-twitch fibers", "Red fibers", "All are equal"], ans: 4 },
+  { q: "Which fiber type gets its energy primarily from glycogen?", opts: ["Red fibers", "Slow-twitch fibers", "Intermediate fibers", "White fibers", "All fiber types"], ans: null },
+  { q: "Which fiber type is seen in skeletal muscle?", opts: ["Red fibers only", "White fibers only", "Intermediate fibers only", "Red and white fibers only", "Red, white, and intermediate fibers"], ans: null },
+  { q: "What is the outer connective tissue covering of a muscle?", opts: ["Perimysium", "Endomysium", "Epimysium", "Periosteum", "Perichondrium"], ans: null },
+  { q: "What is myosin?", opts: ["Thin filament", "Z-line protein", "M-line protein", "Thick filament", "Intermediate filament"], ans: 1 },
+  { q: "Where is cardiac muscle found?", opts: ["Heart only", "Heart and large veins", "Skeletal and cardiac", "Visceral organs", "All muscle types"], ans: 0 },
+  { q: "What type of muscle has visible cross striations?", opts: ["Smooth muscle only", "Cardiac muscle only", "Skeletal muscle only", "Skeletal and cardiac muscle", "All muscle types"], ans: 1 },
+  { q: "What is the plasma membrane of a muscle cell called?", opts: ["Sarcoplasm", "Sarcomere", "Sarcoplasmic reticulum", "Sarcolemma", "T-tubule"], ans: 3 },
+  { q: "What are the thin filaments?", opts: ["Myosin", "Titin", "Nebulin", "Actin", "Troponin"], ans: null },
+  { q: "Which of the following is composed of skeletal muscle?", opts: ["Heart", "Stomach wall", "Bladder wall", "Tongue", "Blood vessels"], ans: 0 },
+  { q: "What type of muscle is composed of spindle shaped cells?", opts: ["Skeletal muscle", "Cardiac muscle", "Smooth muscle", "All muscle types", "Skeletal and cardiac"], ans: 2 },
+  { q: "What type of muscle is always multinucleated?", opts: ["Smooth muscle", "Cardiac muscle", "Skeletal muscle", "Smooth and cardiac", "All muscle types"], ans: 0 },
+  { q: "What is the covering of an individual muscle fiber?", opts: ["Epimysium", "Perimysium", "Endomysium", "Sarcolemma", "Periosteum"], ans: 2 },
+  { q: "Which of the following is composed of cardiac muscle?", opts: ["Bicep", "Diaphragm", "Heart", "Tongue", "Esophagus"], ans: null },
+  { q: "What type of muscle contains centrally placed nuclei?", opts: ["Skeletal muscle", "Smooth muscle", "Cardiac muscle", "Skeletal and cardiac", "All muscle types"], ans: null },
+  { q: "What is the dark band in muscle?", opts: ["I band", "H band", "Z line", "A band", "M line"], ans: 0 },
+  { q: "What type of muscle has intercalated discs?", opts: ["Smooth muscle", "Skeletal muscle", "Cardiac muscle", "All muscle types", "Smooth and skeletal"], ans: null },
+  { q: "What is the cytoplasm of a muscle cell?", opts: ["Sarcolemma", "Sarcoplasmic reticulum", "Sarcoplasm", "Sarcomere", "T-tubule"], ans: 1 },
+  { q: "What is another term for muscle cells?", opts: ["Myocytes", "Fibroblasts", "Myofibrils", "Sarcomeres", "Myofibers"], ans: 2 },
+  { q: "Which fiber type has a lot of mitochondria?", opts: ["White fibers", "Fast-twitch fibers", "Intermediate fibers", "Red fibers", "All equally"], ans: 0 },
+  { q: "What is the light band in muscle?", opts: ["A band", "H band", "Z line", "I band", "M line"], ans: null },
+  { q: "What type of muscle contains sarcomeres?", opts: ["Smooth muscle only", "Cardiac muscle only", "Skeletal muscle only", "Skeletal and cardiac muscle", "All muscle types"], ans: 1 },
+  { q: "What type of muscle has branching cells?", opts: ["Smooth muscle", "Skeletal muscle", "Cardiac muscle", "All muscle types", "Smooth and skeletal"], ans: null },
+  { q: "Which fiber type is seen in smooth muscle?", opts: ["Red fibers", "White fibers", "Intermediate fibers", "Red and white fibers", "None of the above"], ans: null },
+  { q: "Which of the four basic tissue types does blood belong to?", opts: ["Epithelium", "Connective tissue", "Muscle", "Nervous tissue", "Blood"], ans: 3 },
+  { q: "Which of the following formed elements do not contain a nucleus?", opts: ["Platelets", "Erythrocytes", "Leukocytes", "Monocytes", "Platelets and erythrocytes"], ans: 0 },
+  { q: "Which leukocyte is the most abundant in a peripheral smear of blood?", opts: ["Lymphocytes", "Basophils", "Neutrophil", "Monocytes", "Eosinophils"], ans: 2 },
+  { q: "Which of the following is not a granulocyte?", opts: ["Lymphocytes", "Neutrophil", "PMN", "Eosinophils", "Basophils"], ans: 0 },
+  { q: "Which of the following is a granulocyte?", opts: ["Thrombocyte", "Lymphocyte", "Eosinophil", "Monocyte", "Erythrocyte"], ans: 2 },
+  { q: "Which leukocyte has a multi-lobed (3–5 lobes) nucleus?", opts: ["Neutrophil", "Lymphocytes", "Monocytes", "Eosinophil", "Basophils"], ans: null },
+  { q: "Which is the smallest leukocyte?", opts: ["Neutrophil", "Lymphocytes", "Monocytes", "Eosinophil", "Basophils"], ans: null },
+  { q: "Which leukocyte usually has a bi-lobed nucleus?", opts: ["Neutrophil", "Lymphocytes", "Monocytes", "Eosinophil", "Basophils"], ans: 1 },
+  { q: "What is another term for a platelet?", opts: ["Thrombocyte", "Monocyte", "Lymphocyte", "Basophil", "Erythrocyte"], ans: null },
+  { q: "Which leukocyte is the second most abundant in a peripheral smear of blood?", opts: ["Lymphocytes", "Basophils", "Neutrophil", "Monocytes", "Eosinophils"], ans: 0 },
+  { q: "What is another term for a red blood cell?", opts: ["Thrombocyte", "Monocyte", "Lymphocyte", "Basophil", "Erythrocyte"], ans: null },
+  { q: "Which of the following is described as a 'biconcave disc'?", opts: ["Platelets", "Erythrocytes", "Leukocytes", "Monocytes", "Eosinophils"], ans: null },
+  { q: "Which is the largest leukocyte?", opts: ["Neutrophil", "Lymphocytes", "Monocytes", "Eosinophil", "Basophils"], ans: 2 },
+  { q: "What are the supporting cells in the central nervous system called?", opts: ["Schwann cells", "Basket cells", "Ganglion", "Neuroglia", "Satellite cells"], ans: 1 },
+  { q: "What are the most common neurons in the body?", opts: ["Unipolar", "Pseudo unipolar", "Bipolar", "Multipolar", "Unipolar and bipolar"], ans: 1 },
+  { q: "What is the cell body of a neuron called?", opts: ["Ganglion", "Soma", "Astrocyte", "Nissl", "Terminal bouton"], ans: 3 },
+  { q: "Which cell is a macrophage found in the central nervous system?", opts: ["Kupffer cells", "Histiocyte", "Dust cell", "Langerhans cell", "Microglia"], ans: null },
+  { q: "Which type of neuron is multipolar?", opts: ["Motor neurons", "Interneurons", "Sensory neurons", "Motor and Interneurons", "Interneuron and sensory neurons"], ans: 1 },
+  { q: "What are motor neurons?", opts: ["Unipolar", "Pseudo unipolar", "Bipolar", "Multipolar", "Unipolar and Bipolar"], ans: 1 },
+  { q: "What is a collection of cell bodies outside the CNS called?", opts: ["Ganglion", "Perikaryon", "Astrocyte", "Nissl", "Terminal bouton"], ans: 4 },
+  { q: "What is tissue which surrounds a nerve fascicle?", opts: ["Perimysium", "Periosteum", "Perichondrium", "Perineurium", "Endosteum"], ans: 1 },
+  { q: "What is the outer gray matter of the brain called?", opts: ["Tracts", "Islets", "Soma", "Cortex", "Nuclei"], ans: 1 },
+  { q: "Which of the following is the most abundant neuroglia cell?", opts: ["Astrocytes", "Ependymal cells", "Oligodendrocytes", "Microglia", "Schwann cells"], ans: 4 },
+  { q: "Which of the following is a supporting cell found in the ganglia?", opts: ["Schwann cells", "Basket cells", "Ganglion", "Neuroglia", "Satellite cells"], ans: 0 },
+  { q: "Where is gray matter?", opts: ["Outer surface of the cerebrum and cerebellum", "Outer surface of the spinal cord", "Inner portion of the cerebrum", "Inside of the cerebellum", "Inner of the spinal cord and cerebellum"], ans: 4 },
+  { q: "What is white matter?", opts: ["Meninges", "Myelinated nerve fibers", "Cell bodies", "Nodes of Ranvier", "Neurofilaments"], ans: 3 },
+  { q: "What is another term for the soma of a neuron?", opts: ["Tracts", "Islets", "Cell body", "Cortex", "Nucleus"], ans: null },
+  { q: "What is another term for lymphatic nodules?", opts: ["Lymph follicles", "White pulp", "Peyer's patches", "Lymph node", "Diffuse lymphatic tissue"], ans: 4 },
+  { q: "What is another name for a splenic nodule?", opts: ["Malpighian corpuscle", "Trabeculae", "White pulp", "Red pulp", "Cords of Billroth"], ans: 4 },
+  { q: "What is a characteristic of a secondary nodule?", opts: ["Germinal center", "Lymphocytes", "Capsule", "Trabeculae", "Follicle nodular"], ans: 4 },
+  { q: "What is the lymphatic tissue in the spleen called?", opts: ["Lymph follicles", "White pulp", "Peyer's patches", "Lymph node", "Diffuse lymphatic tissue"], ans: 3 },
+  { q: "What are the splenic cords called?", opts: ["Cords of Billroth", "Cords of Paneth", "Cords of Bellini", "Cords of Rothchild", "Cords of Hassall"], ans: 4 },
+  { q: "Which layer of the heart is composed of cardiac muscle?", opts: ["Epicardium", "Pericardium", "Myocardium", "Endocardium", "Endomysium"], ans: 2 },
+  { q: "What is the connective tissue sac surrounding the heart?", opts: ["Epicardium", "Pericardium", "Myocardium", "Endocardium", "Endomysium"], ans: 3 },
+  { q: "What is the connective tissue called which surrounds an individual cardiac muscle fiber?", opts: ["Epicardium", "Pericardium", "Myocardium", "Endocardium", "Endomysium"], ans: 0 },
+  { q: "Which layer in an artery contains the endothelium?", opts: ["Tunica intima", "Tunica media", "Tunica externa", "All of the above", "None of the above"], ans: null },
+  { q: "What do you call the simple squamous epithelium that lines the blood vessels?", opts: ["Epithelioid tissue", "Mesothelium", "Endothelium", "Transitional", "Pseudostratified"], ans: 2 },
+  { q: "Which layer in an artery is primarily smooth muscle?", opts: ["Tunica intima", "Tunica media", "Tunica externa", "Tunica intima and media", "Tunica media and externa"], ans: 3 },
+  { q: "What are vasa vasorum?", opts: ["Vasoactive material", "Valves", "Vasopressin secreting cells", "Nerves", "Blood vessels"], ans: null },
+  { q: "Which structure has only a few layers of muscle in the tunica media?", opts: ["Capillary", "Arteriole", "Elastic artery", "Muscular artery", "Elastic and muscle arteries"], ans: 3 },
+  { q: "What vessel regulates the amount of blood going into a capillary bed?", opts: ["Capillary", "Arteriole", "Venules", "Elastic artery", "Muscular artery"], ans: 3 },
+  { q: "What is the aorta?", opts: ["Capillary", "Arteriole", "Venules", "Elastic artery", "Muscular artery"], ans: 1 },
+  { q: "What are most of the named arteries in the body?", opts: ["Capillary", "Arteriole", "Venules", "Elastic artery", "Muscular artery"], ans: 0 },
+  { q: "Which layer in an artery is also called the tunica adventitia?", opts: ["Tunica intima", "Tunica media", "Tunica externa", "Tunica intima and media", "Tunica media and externa"], ans: 2 },
+  { q: "What type of tissue lines blood vessels?", opts: ["Simple squamous epithelium", "Simple cuboidal epithelium", "Simple columnar epithelium", "Stratified squamous epithelium", "Transitional epithelium"], ans: 0 },
+  { q: "Which structure receives blood from the capillary bed?", opts: ["Capillary", "Arteriole", "Venules", "Elastic artery", "Muscular artery"], ans: 2 },
+  { q: "Which layer in a large artery or vein contains the vasa vasorum?", opts: ["Tunica intima", "Tunica media", "Tunica externa", "Tunica intima and media", "Tunica media and externa"], ans: 2 },
+];
+
+const LABELS = ["A", "B", "C", "D", "E"];
+
+export default function HistoQuiz() {
+  const [current, setCurrent] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [answered, setAnswered] = useState([]);
+  const [showResult, setShowResult] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState("all");
+  const [showNav, setShowNav] = useState(false);
+
+  const q = questions[current];
+  const totalAnswered = answered.filter(a => a !== undefined).length;
+  const noAnswer = q.ans === null;
+  const isAnswered = answered[current] !== undefined;
+  const progress = (totalAnswered / questions.length) * 100;
+
+  function selectOption(i) {
+    if (isAnswered) return;
+    const next = [...answered];
+    next[current] = i;
+    setAnswered(next);
+    setSelected(i);
+  }
+
+  function goTo(i) {
+    setCurrent(i);
+    setSelected(answered[i] !== undefined ? answered[i] : null);
+    setShowNav(false);
+  }
+
+  function finish() { setShowResult(true); }
+  function restart() {
+    setCurrent(0); setSelected(null); setAnswered([]);
+    setShowResult(false); setReviewFilter("all"); setShowNav(false);
+  }
+
+  const gradable = questions.filter(q => q.ans !== null).length;
+  const correctGradable = answered.filter((a, i) => questions[i].ans !== null && a === questions[i].ans).length;
+  const pct = gradable > 0 ? Math.round((correctGradable / gradable) * 100) : 0;
+  const skipped = questions.length - totalAnswered;
+
+  const filteredIndices = questions.map((_, i) => i).filter(i => {
+    if (reviewFilter === "all") return true;
+    if (reviewFilter === "correct") return answered[i] !== undefined && questions[i].ans !== null && answered[i] === questions[i].ans;
+    if (reviewFilter === "wrong") return answered[i] !== undefined && questions[i].ans !== null && answered[i] !== questions[i].ans;
+    if (reviewFilter === "skipped") return answered[i] === undefined;
+    return true;
+  });
+
+  const s = {
+    wrap: { minHeight: "100vh", background: "#0f172a", color: "#e2e8f0", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", display: "flex", flexDirection: "column", fontSize: 16 },
+    header: { background: "#1e293b", borderBottom: "1px solid #334155", padding: "10px 14px", position: "sticky", top: 0, zIndex: 10 },
+    body: { flex: 1, width: "100%", maxWidth: 600, margin: "0 auto", padding: "12px 12px 24px", display: "flex", flexDirection: "column", gap: 12 },
+  };
+
+  // ── RESULTS SCREEN ──
+  if (showResult) {
+    return (
+      <div style={s.wrap}>
+        <div style={{ ...s.header, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div>
+            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, color: "#6366f1", textTransform: "uppercase" }}>Histology · Year II</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "#f1f5f9" }}>Results</div>
+            <div style={{ fontSize: 11, color: "#a78bfa" }}>Created by Ay Visal</div>
+          </div>
+          <button onClick={restart} style={{ background: "#6366f1", color: "#fff", border: "none", borderRadius: 10, padding: "10px 16px", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+            Retake
+          </button>
+        </div>
+
+        <div style={{ maxWidth: 600, margin: "0 auto", width: "100%", padding: "14px 12px" }}>
+          {/* Score */}
+          <div style={{ background: "#1e293b", borderRadius: 16, padding: "20px 16px", marginBottom: 14, border: "1px solid #334155", textAlign: "center" }}>
+            <div style={{ fontSize: 56, fontWeight: 900, color: pct >= 70 ? "#34d399" : pct >= 50 ? "#fbbf24" : "#f87171", lineHeight: 1 }}>{pct}%</div>
+            <div style={{ fontSize: 13, color: "#64748b", marginBottom: 16 }}>Score</div>
+            <div style={{ display: "flex", justifyContent: "center", gap: 24 }}>
+              {[["✓", correctGradable, "#34d399", "Correct"], ["✗", gradable - correctGradable, "#f87171", "Wrong"], ["—", skipped, "#94a3b8", "Skipped"]].map(([icon, val, col, label]) => (
+                <div key={label} style={{ textAlign: "center" }}>
+                  <div style={{ fontSize: 26, fontWeight: 800, color: col }}>{val}</div>
+                  <div style={{ fontSize: 11, color: "#64748b" }}>{label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Filter tabs */}
+          <div style={{ display: "flex", gap: 6, marginBottom: 12, overflowX: "auto", paddingBottom: 4 }}>
+            {[["all", `All (${questions.length})`], ["correct", `✓ ${correctGradable}`], ["wrong", `✗ ${gradable - correctGradable}`], ["skipped", `— ${skipped}`]].map(([f, label]) => (
+              <button key={f} onClick={() => setReviewFilter(f)}
+                style={{ padding: "8px 14px", borderRadius: 20, border: "1px solid", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
+                  background: reviewFilter === f ? "#6366f1" : "transparent",
+                  color: reviewFilter === f ? "#fff" : "#94a3b8",
+                  borderColor: reviewFilter === f ? "#6366f1" : "#334155" }}>
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {/* Question review list */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {filteredIndices.map(i => {
+              const qi = questions[i];
+              const userAns = answered[i];
+              const isCorrect = qi.ans !== null && userAns === qi.ans;
+              const isWrong = userAns !== undefined && qi.ans !== null && userAns !== qi.ans;
+              const noKey = qi.ans === null;
+              return (
+                <div key={i} style={{ background: "#1e293b", borderRadius: 12, padding: "14px 14px", border: `1px solid ${isCorrect ? "#34d39955" : isWrong ? "#f8717155" : "#334155"}` }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 6 }}>Q{i + 1}</div>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: "#e2e8f0", marginBottom: 10, lineHeight: 1.5 }}>{qi.q}</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                    {qi.opts.map((opt, j) => {
+                      const isCorrectOpt = qi.ans === j;
+                      const isUserPick = userAns === j;
+                      let bg = "transparent", border = "#1e3a5f", color = "#64748b";
+                      if (isCorrectOpt) { bg = "#34d39915"; border = "#34d399"; color = "#34d399"; }
+                      else if (isUserPick) { bg = "#f8717115"; border = "#f87171"; color = "#f87171"; }
+                      return (
+                        <div key={j} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg }}>
+                          <span style={{ fontSize: 11, fontWeight: 800, color, minWidth: 18 }}>{LABELS[j]}</span>
+                          <span style={{ fontSize: 13, color, flex: 1 }}>{opt}</span>
+                          {isCorrectOpt && <span style={{ fontSize: 13, color: "#34d399" }}>✓</span>}
+                          {isUserPick && !isCorrectOpt && <span style={{ fontSize: 13, color: "#f87171" }}>✗</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {noKey && <div style={{ marginTop: 8, fontSize: 11, color: "#64748b", fontStyle: "italic" }}>No answer key for this question.</div>}
+                  {userAns === undefined && !noKey && <div style={{ marginTop: 8, fontSize: 11, color: "#fbbf24" }}>Not answered</div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── QUIZ SCREEN ──
+  return (
+    <div style={s.wrap}>
+      {/* Sticky header */}
+      <div style={s.header}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+          <div>
+            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, color: "#6366f1", textTransform: "uppercase" }}>Histology · Year II</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#f1f5f9" }}>150 MCQ · <span style={{ color: "#a78bfa" }}>Ay Visal</span></div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ textAlign: "right" }}>
+              <div style={{ fontSize: 20, fontWeight: 900, color: "#6366f1", lineHeight: 1 }}>{current + 1}<span style={{ fontSize: 12, color: "#475569", fontWeight: 500 }}>/{questions.length}</span></div>
+              <div style={{ fontSize: 10, color: "#64748b" }}>{totalAnswered} done</div>
+            </div>
+            <button onClick={() => setShowNav(!showNav)}
+              style={{ background: showNav ? "#6366f1" : "#334155", border: "none", borderRadius: 8, padding: "8px 10px", color: "#fff", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
+              ☰
+            </button>
+          </div>
+        </div>
+        {/* Progress bar */}
+        <div style={{ height: 5, background: "#334155", borderRadius: 4, overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${progress}%`, background: "linear-gradient(90deg,#6366f1,#8b5cf6)", borderRadius: 4, transition: "width 0.3s" }} />
+        </div>
+      </div>
+
+      {/* Navigator drawer */}
+      {showNav && (
+        <div style={{ background: "#1e293b", borderBottom: "1px solid #334155", padding: 14, maxHeight: "40vh", overflowY: "auto" }}>
+          <div style={{ fontSize: 10, fontWeight: 700, color: "#64748b", marginBottom: 8, textTransform: "uppercase", letterSpacing: 1 }}>Jump to Question</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+            {questions.map((_, i) => {
+              const ans = answered[i];
+              const isCur = i === current;
+              let bg = "#334155", color = "#94a3b8", brd = "transparent";
+              if (isCur) { bg = "#6366f1"; color = "#fff"; }
+              else if (ans !== undefined) {
+                const ok = questions[i].ans !== null && ans === questions[i].ans;
+                const nk = questions[i].ans === null;
+                bg = nk ? "#2d3748" : ok ? "#34d39925" : "#f8717125";
+                color = nk ? "#94a3b8" : ok ? "#34d399" : "#f87171";
+                brd = nk ? "#2d3748" : ok ? "#34d39960" : "#f8717160";
+              }
+              return (
+                <button key={i} onClick={() => goTo(i)}
+                  style={{ width: 36, height: 36, borderRadius: 7, border: `1px solid ${brd}`, background: bg, color, fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
+                  {i + 1}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ display: "flex", gap: 12, marginTop: 10, flexWrap: "wrap" }}>
+            {[["#6366f1","Current"],["#34d39925","Correct"],["#f8717125","Wrong"],["#334155","Unanswered"]].map(([c,l])=>(
+              <div key={l} style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, color:"#64748b" }}>
+                <div style={{ width:10, height:10, borderRadius:2, background:c }} />{l}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Main content */}
+      <div style={s.body}>
+        {/* Question card */}
+        <div style={{ background: "#1e293b", borderRadius: 14, padding: "16px 16px", border: "1px solid #334155" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: "#6366f1", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>Question {current + 1}</div>
+          <div style={{ fontSize: 16, fontWeight: 600, color: "#f1f5f9", lineHeight: 1.6 }}>{q.q}</div>
+        </div>
+
+        {/* Options */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+          {q.opts.map((opt, i) => {
+            const isSelected = selected === i;
+            const correct = isAnswered && q.ans === i;
+            const wrong = isAnswered && isSelected && q.ans !== i;
+            let bg = "#1e293b", brd = "#334155", col = "#cbd5e1", lbg = "#334155", lc = "#94a3b8";
+            if (correct) { bg="#34d39912"; brd="#34d399"; col="#34d399"; lbg="#34d399"; lc="#0f172a"; }
+            else if (wrong) { bg="#f8717112"; brd="#f87171"; col="#f87171"; lbg="#f87171"; lc="#0f172a"; }
+            else if (isSelected) { bg="#6366f112"; brd="#6366f1"; col="#a5b4fc"; lbg="#6366f1"; lc="#fff"; }
+            return (
+              <button key={i} onClick={() => selectOption(i)}
+                style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 14px", borderRadius:12, border:`1px solid ${brd}`, background:bg, color:col, textAlign:"left", cursor:isAnswered?"default":"pointer", width:"100%", WebkitTapHighlightColor:"transparent" }}>
+                <span style={{ width:32, height:32, borderRadius:8, background:lbg, color:lc, fontWeight:800, fontSize:14, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>{LABELS[i]}</span>
+                <span style={{ fontSize:15, fontWeight:500, flex:1, lineHeight:1.4 }}>{opt}</span>
+                {correct && <span style={{ fontSize:18, flexShrink:0 }}>✓</span>}
+                {wrong && <span style={{ fontSize:18, flexShrink:0 }}>✗</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Feedback */}
+        {isAnswered && (
+          <div style={{ padding:"13px 15px", borderRadius:12, background: noAnswer?"#1e293b": selected===q.ans?"#34d39912":"#f8717112", border:`1px solid ${noAnswer?"#334155":selected===q.ans?"#34d399":"#f87171"}` }}>
+            {noAnswer ? (
+              <div style={{ fontSize:13, color:"#94a3b8" }}>No answer key for this question.</div>
+            ) : selected === q.ans ? (
+              <div style={{ fontSize:15, fontWeight:700, color:"#34d399" }}>✓ Correct!</div>
+            ) : (
+              <div style={{ fontSize:14, fontWeight:600, color:"#f87171", lineHeight:1.5 }}>✗ Incorrect — Correct answer: <strong>{LABELS[q.ans]}: {q.opts[q.ans]}</strong></div>
+            )}
+          </div>
+        )}
+
+        {/* Navigation buttons */}
+        <div style={{ display:"flex", gap:10 }}>
+          <button onClick={() => goTo(Math.max(0, current-1))} disabled={current===0}
+            style={{ flex:1, padding:"15px 0", borderRadius:12, border:"1px solid #334155", background:"transparent", color:current===0?"#334155":"#94a3b8", fontWeight:700, fontSize:15, cursor:current===0?"default":"pointer" }}>
+            ← Prev
+          </button>
+          {current === questions.length-1 ? (
+            <button onClick={finish}
+              style={{ flex:2, padding:"15px 0", borderRadius:12, border:"none", background:"#6366f1", color:"#fff", fontWeight:700, fontSize:15, cursor:"pointer" }}>
+              Finish ✓
+            </button>
+          ) : (
+            <button onClick={() => goTo(Math.min(questions.length-1, current+1))}
+              style={{ flex:2, padding:"15px 0", borderRadius:12, border:"none", background:"#6366f1", color:"#fff", fontWeight:700, fontSize:15, cursor:"pointer" }}>
+              Next →
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
